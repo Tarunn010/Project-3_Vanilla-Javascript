@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Random Joke Generator</title>
+
+  <style>
+    /* ---------- Global Setup ---------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at 20% 20%, #1a1f3c, #0a0f22);
+      font-family: "Poppins", sans-serif;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    /* ---------- Scene Layout ---------- */
+    .scene {
+      width: 90%;
+      max-width: 950px;
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 40px;
+      align-items: center;
+      justify-items: center;
+      perspective: 1400px;
+    }
+
+    /* ---------- 3D Crystal ---------- */
+    .crystal-wrap {
+      width: 320px;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+    }
+
+    .crystal {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      transform-style: preserve-3d;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(50,180,255,0.25), rgba(180,110,255,0.25));
+      box-shadow:
+        inset 0 0 40px rgba(255,255,255,0.1),
+        0 30px 60px rgba(0,0,0,0.6),
+        0 0 80px rgba(100,200,255,0.2);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(255,255,255,0.15);
+      animation: crystal-rotate 8s linear infinite;
+    }
+
+    .crystal::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background: conic-gradient(from 180deg, #00f7ff, #ff00ff, #00ff95, #00f7ff);
+      filter: blur(35px);
+      opacity: 0.25;
+      animation: glow-spin 6s linear infinite;
+      transform: translateZ(-30px);
+    }
+
+    .shine {
+      position: absolute;
+      top: -40%;
+      left: -40%;
+      width: 180%;
+      height: 180%;
+      background: linear-gradient(120deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 50%, transparent 100%);
+      transform: rotateZ(25deg);
+      animation: shine-move 5s ease-in-out infinite;
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+
+    @keyframes crystal-rotate {
+      0% { transform: rotateX(15deg) rotateY(0deg); }
+      50% { transform: rotateX(15deg) rotateY(180deg); }
+      100% { transform: rotateX(15deg) rotateY(360deg); }
+    }
+
+    @keyframes glow-spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes shine-move {
+      0% { transform: rotateZ(25deg) translateX(-30%); opacity: 0.3; }
+      50% { transform: rotateZ(25deg) translateX(30%); opacity: 0.8; }
+      100% { transform: rotateZ(25deg) translateX(-30%); opacity: 0.3; }
+    }
+
+    /* ---------- Panel ---------- */
+    .panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 28px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      max-width: 500px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .panel h1 {
+      font-size: 26px;
+      background: linear-gradient(90deg, #00f7ff, #ff00ff, #00ff95);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* ---------- Highlight Joke ---------- */
+    #joke {
+      min-height: 80px;
+      padding: 16px;
+      font-size: 18px;
+      line-height: 1.5;
+      border-radius: 14px;
+      text-align: center;
+      background: linear-gradient(120deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.25), inset 0 0 20px rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #dffbff;
+      font-weight: 500;
+      animation: pulse-glow 2.5s infinite alternate;
+    }
+
+    @keyframes pulse-glow {
+      0% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.2), inset 0 0 15px rgba(255, 255, 255, 0.05); }
+      100% { box-shadow: 0 0 25px rgba(0, 255, 255, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.1); }
+    }
+
+    /* ---------- Button ---------- */
+    #getjoke {
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      background: linear-gradient(120deg, #00f7ff, #ff00ff);
+      color: #fff;
+      box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    #getjoke:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 10px 25px rgba(0, 255, 255, 0.6);
+    }
+
+    #getjoke:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 8px rgba(0, 255, 255, 0.3);
+    }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 850px) {
+      .scene {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+      .crystal-wrap {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene">
+    <!-- Crystal -->
+    <div class="crystal-wrap">
+      <div class="crystal">
+        <div class="shine"></div>
+      </div>
+    </div>
+
+    <!-- Panel -->
+    <div class="panel">
+      <h1>Random Joke Generator 😂</h1>
+      <p id="joke">Click the button to get the funniest joke!</p>
+      <button id="getjoke">Get a Joke</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
